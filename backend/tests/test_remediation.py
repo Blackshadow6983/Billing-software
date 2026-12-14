@@ -19,7 +19,7 @@ from tests.conftest import make_fake_user
 
 def test_non_dev_rejects_placeholder_jwt_secret() -> None:
     with pytest.raises(ValueError, match="JWT_SECRET_KEY"):
-        Settings(APP_ENV="production")
+        Settings(_env_file=None, APP_ENV="production")
 
 
 def test_create_user_rejects_invalid_email_format(client) -> None:
