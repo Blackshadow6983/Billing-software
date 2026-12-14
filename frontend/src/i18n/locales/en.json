@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "QT ERP",
+    "subtitle": "Quality Traders",
+    "tagline": "Hardware · Electrical · Plumbing · Irrigation · Pumps"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "mr": "मराठी"
+  },
+  "auth": {
+    "title": "Sign in to QT ERP",
+    "subtitle": "Enter your operator credentials to access the workspace.",
+    "username": "Username",
+    "usernamePlaceholder": "e.g. admin",
+    "password": "Password",
+    "passwordPlaceholder": "Enter password",
+    "signIn": "Sign In",
+    "signingIn": "Signing in...",
+    "signOut": "Sign Out",
+    "invalidCredentials": "Invalid username or password.",
+    "backendUnavailable": "Cannot reach FastAPI backend server."
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "billing": "Billing",
+    "inventory": "Inventory",
+    "purchases": "Purchases",
+    "customers": "Customers",
+    "suppliers": "Suppliers",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "dashboard": {
+    "welcome": "Welcome back",
+    "overviewSubtitle": "Sprint 1 Foundation · System & Connectivity Overview",
+    "systemStatus": "System Status",
+    "backendApi": "FastAPI Backend",
+    "databaseStatus": "PostgreSQL Database",
+    "currentUser": "Current User",
+    "role": "Role",
+    "permissions": "Assigned Permissions",
+    "environment": "Environment",
+    "version": "Version",
+    "connected": "Connected",
+    "unavailable": "Unavailable",
+    "online": "Online",
+    "degraded": "Degraded",
+    "offline": "Offline",
+    "refreshStatus": "Refresh Status",
+    "refreshing": "Refreshing...",
+    "lastChecked": "Last checked",
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "placeholder": {
+    "moduleTitle": "Module Scheduled for Upcoming Sprint",
+    "moduleDescription": "This navigation section is reserved for the {module} module. No placeholder calculations or mock records are active in Sprint 1."
+  }
+}

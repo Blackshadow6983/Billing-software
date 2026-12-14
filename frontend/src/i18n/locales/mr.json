@@ -1,0 +1,61 @@
+{
+  "app": {
+    "name": "QT ERP",
+    "subtitle": "क्वालिटी ट्रेडर्स",
+    "tagline": "हार्डवेअर · इलेक्ट्रिकल · प्लंबिंग · सिंचन · पंप"
+  },
+  "language": {
+    "label": "भाषा",
+    "en": "English",
+    "mr": "मराठी"
+  },
+  "auth": {
+    "title": "QT ERP मध्ये लॉगिन करा",
+    "subtitle": "कार्यक्षेत्रात प्रवेश करण्यासाठी तुमची ओळखपत्रे प्रविष्ट करा.",
+    "username": "वापरकर्तानाव",
+    "usernamePlaceholder": "उदा. admin",
+    "password": "पासवर्ड",
+    "passwordPlaceholder": "पासवर्ड प्रविष्ट करा",
+    "signIn": "लॉगिन करा",
+    "signingIn": "लॉगिन होत आहे...",
+    "signOut": "बाहेर पडा",
+    "invalidCredentials": "वापरकर्तानाव किंवा पासवर्ड चुकीचा आहे.",
+    "backendUnavailable": "FastAPI सर्व्हरशी संपर्क होऊ शकला नाही."
+  },
+  "nav": {
+    "dashboard": "डॅशबोर्ड",
+    "billing": "बिलिंग",
+    "inventory": "इन्व्हेंटरी",
+    "purchases": "खरेदी",
+    "customers": "ग्राहक",
+    "suppliers": "पुरवठादार",
+    "reports": "अहवाल",
+    "settings": "सेटिंग्ज"
+  },
+  "dashboard": {
+    "welcome": "पुन्हा स्वागत आहे",
+    "overviewSubtitle": "स्प्रिंट १ पाया · प्रणाली आणि कनेक्टिव्हिटी स्थिती",
+    "systemStatus": "प्रणाली स्थिती",
+    "backendApi": "FastAPI बॅकएंड",
+    "databaseStatus": "PostgreSQL डेटाबेस",
+    "currentUser": "सध्याचा वापरकर्ता",
+    "role": "भूमिका",
+    "permissions": "दिलेल्या परवानग्या",
+    "environment": "वातावरण",
+    "version": "आवृत्ती",
+    "connected": "जोडलेले",
+    "unavailable": "अनुपलब्ध",
+    "online": "सक्रिय",
+    "degraded": "अंशतः कार्यरत",
+    "offline": "बंद",
+    "refreshStatus": "स्थिती तपासा",
+    "refreshing": "तपासत आहे...",
+    "lastChecked": "शेवटची तपासणी",
+    "active": "सक्रिय",
+    "inactive": "निष्क्रिय"
+  },
+  "placeholder": {
+    "moduleTitle": "आगामी स्प्रिंटसाठी नियोजित विभाग",
+    "moduleDescription": "हा विभाग {module} साठी राखीव आहे. स्प्रिंट १ मध्ये कोणतेही बनावट आकडे किंवा नमुना नोंदी नाहीत."
+  }
+}
