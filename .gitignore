@@ -28,7 +28,7 @@ frontend/blob-report/
 frontend/playwright/.cache/
 
 # Tauri / Rust
-src-tauri/target/
+**/target/
 *.pdb
 
 # IDE / OS

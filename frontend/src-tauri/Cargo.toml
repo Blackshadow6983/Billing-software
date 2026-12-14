@@ -1,0 +1,18 @@
+[package]
+name = "qt-erp"
+version = "0.1.0"
+description = "QT ERP (Quality Traders ERP) Desktop Application"
+authors = ["Quality Traders"]
+edition = "2021"
+
+[lib]
+name = "qt_erp_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
