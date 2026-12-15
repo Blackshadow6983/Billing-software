@@ -18,6 +18,8 @@
     "signUpTab": "Sign Up",
     "username": "Username",
     "usernamePlaceholder": "e.g. admin",
+    "usernameHint": "Letters, numbers, . _ - only (no spaces)",
+    "usernameInvalid": "Username can only contain letters, numbers, dots (.), underscores (_), or hyphens (-), with no spaces.",
     "fullName": "Full Name",
     "fullNamePlaceholder": "e.g. Rajesh Patil",
     "email": "Email (Optional)",

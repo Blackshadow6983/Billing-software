@@ -73,6 +73,11 @@ export function LoginPage() {
     event.preventDefault();
     setError(null);
 
+    const trimmedUsername = signUpUsername.trim();
+    if (!/^[a-zA-Z0-9_.-]{3,64}$/.test(trimmedUsername)) {
+      setError(t.auth.usernameInvalid);
+      return;
+    }
     if (signUpPassword.length < 8) {
       setError(t.auth.passwordTooShort);
       return;
@@ -85,7 +90,7 @@ export function LoginPage() {
     setIsSubmitting(true);
     try {
       await register({
-        username: signUpUsername.trim(),
+        username: trimmedUsername,
         full_name: fullName.trim(),
         email: email.trim() ? email.trim() : null,
         password: signUpPassword,
@@ -376,6 +381,7 @@ export function LoginPage() {
                     placeholder={t.auth.usernamePlaceholder}
                     className="mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-950 placeholder:text-neutral-400 focus:border-neutral-950 focus:outline-none"
                   />
+                  <p className="mt-1 text-[11px] text-neutral-500">{t.auth.usernameHint}</p>
                 </div>
 
                 <div>

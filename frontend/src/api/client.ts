@@ -50,8 +50,20 @@ async function request<T>(
     let detail = `Request failed (${response.status})`;
     try {
       const data = await response.json();
-      if (data?.detail) {
-        detail = String(data.detail);
+      if (Array.isArray(data?.detail)) {
+        const messages = data.detail
+          .map((item: { msg?: string; loc?: Array<string | number> }) => {
+            const field = item.loc?.[item.loc.length - 1];
+            return field ? `${String(field)}: ${item.msg ?? "Invalid value"}` : item.msg;
+          })
+          .filter(Boolean);
+        if (messages.length > 0) {
+          detail = messages.join(" · ");
+        }
+      } else if (typeof data?.detail === "string") {
+        detail = data.detail;
+      } else if (data?.detail) {
+        detail = JSON.stringify(data.detail);
       }
     } catch {
       // ignore non-JSON body
