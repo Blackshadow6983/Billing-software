@@ -256,3 +256,66 @@ def test_expired_session_record_rejected_even_if_jwt_valid(client) -> None:
     app.dependency_overrides[get_db] = lambda: _ExpiredSessionDb()
     res = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert res.status_code == 401
+
+
+def test_register_creates_viewer_user_and_session(client) -> None:
+    viewer_role = Role(id=5, name="viewer", permissions=["dashboard:read"])
+    added_objects: list[object] = []
+
+    class _RegisterDb:
+        def scalar(self, stmt):
+            sql = str(stmt)
+            if "FROM roles" in sql:
+                return viewer_role
+            return None
+
+        def add(self, obj) -> None:
+            if isinstance(obj, User):
+                obj.id = 42
+            added_objects.append(obj)
+
+        def flush(self) -> None:
+            pass
+
+        def commit(self) -> None:
+            pass
+
+        def refresh(self, _obj) -> None:
+            pass
+
+    app.dependency_overrides[get_db] = lambda: _RegisterDb()
+    res = client.post(
+        "/api/v1/auth/register",
+        json={
+            "username": "new_clerk",
+            "full_name": "New Operator",
+            "email": "operator@qualitytraders.in",
+            "password": "StrongPassword#2026",
+            "preferred_language": "mr",
+        },
+    )
+    assert res.status_code == 201
+    body = res.json()
+    assert body["user"]["username"] == "new_clerk"
+    assert body["user"]["role"] == "viewer"
+    assert body["user"]["preferred_language"] == "mr"
+    assert "access_token" in body
+    assert any(isinstance(o, UserSession) for o in added_objects)
+
+
+def test_register_rejects_duplicate_username(client) -> None:
+    class _DupDb:
+        def scalar(self, _stmt):
+            return SimpleNamespace(id=1)
+
+    app.dependency_overrides[get_db] = lambda: _DupDb()
+    res = client.post(
+        "/api/v1/auth/register",
+        json={
+            "username": "admin",
+            "full_name": "Duplicate",
+            "password": "StrongPassword#2026",
+            "preferred_language": "en",
+        },
+    )
+    assert res.status_code == 409

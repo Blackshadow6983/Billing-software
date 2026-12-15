@@ -4,18 +4,27 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, oauth2_scheme
 from app.core.config import get_settings
+from app.core.permissions import DEFAULT_ROLES
 from app.core.rate_limit import login_rate_limiter
-from app.core.security import create_access_token, decode_access_token, verify_password
+from app.core.security import (
+    create_access_token,
+    decode_access_token,
+    hash_password,
+    verify_password,
+)
 from app.db.session import get_db
+from app.models.role import Role
 from app.models.session import UserSession
 from app.models.user import User
 from app.schemas.auth import (
     LanguagePreferenceRequest,
     LoginRequest,
+    RegisterRequest,
     TokenResponse,
     UserMeResponse,
 )
@@ -146,6 +155,98 @@ def login(
         password=payload.password,
         request=request,
         db=db,
+    )
+
+
+@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+def register(
+    payload: RegisterRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    """Create a new operator account with the default lowest-privilege 'viewer' role."""
+    client_ip = request.client.host if request.client else None
+
+    if db.scalar(select(User).where(User.username == payload.username)) is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Username already exists",
+        )
+
+    normalized_email = str(payload.email).lower() if payload.email else None
+    if normalized_email is not None:
+        if db.scalar(select(User).where(User.email == normalized_email)) is not None:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Email already exists",
+            )
+
+    viewer_role = db.scalar(select(Role).where(Role.name == "viewer"))
+    if viewer_role is None:
+        viewer_meta = DEFAULT_ROLES["viewer"]
+        viewer_role = Role(
+            name="viewer",
+            description=str(viewer_meta["description"]),
+            permissions=list(viewer_meta["permissions"]),  # type: ignore[arg-type]
+        )
+        db.add(viewer_role)
+        db.flush()
+
+    user = User(
+        username=payload.username,
+        full_name=payload.full_name,
+        email=normalized_email,
+        password_hash=hash_password(payload.password),
+        is_active=True,
+        preferred_language=payload.preferred_language,
+        role_id=viewer_role.id,
+        role=viewer_role,
+    )
+    db.add(user)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="User with this username or email already exists",
+        ) from exc
+
+    settings = get_settings()
+    jti = str(uuid.uuid4())
+    expires_at = datetime.now(timezone.utc) + timedelta(
+        minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+    access_token = create_access_token(
+        subject=user.username,
+        role=viewer_role.name,
+        expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
+        jti=jti,
+    )
+    db.add(
+        UserSession(
+            jti=jti,
+            user_id=user.id,
+            expires_at=expires_at,
+        )
+    )
+    db.commit()
+    db.refresh(user)
+
+    record_audit_event(
+        db,
+        action="auth.register",
+        user_id=user.id,
+        username_snapshot=user.username,
+        resource_type="user",
+        resource_id=str(user.id),
+        details={"role": viewer_role.name, "jti": jti},
+        ip_address=client_ip,
+    )
+
+    return TokenResponse(
+        access_token=access_token,
+        user=_to_user_me(user),
     )
 
 

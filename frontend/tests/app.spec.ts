@@ -192,4 +192,84 @@ test.describe("QT ERP Sprint 1 Shell", () => {
     // Recovery loads dashboard
     await expect(page.getByTestId("current-username")).toHaveText("admin");
   });
+
+  test("switches to Sign Up tab, validates mismatch, and registers new viewer account", async ({
+    page,
+  }) => {
+    await page.route("**/api/v1/health", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          status: "ok",
+          app_name: "QT ERP",
+          version: "0.1.0",
+          environment: "development",
+          database: "connected",
+          database_detail: "connected",
+          timestamp: "2026-12-15T00:00:00Z",
+        }),
+      });
+    });
+
+    await page.route("**/api/v1/auth/register", async (route) => {
+      await route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          access_token: "new-user-jwt",
+          token_type: "bearer",
+          user: {
+            id: 2,
+            username: "rajesh_qt",
+            full_name: "Rajesh Patil",
+            email: "rajesh@qualitytraders.in",
+            is_active: true,
+            preferred_language: "en",
+            role: "viewer",
+            permissions: ["dashboard:read"],
+          },
+        }),
+      });
+    });
+
+    await page.route("**/api/v1/auth/me", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          id: 2,
+          username: "rajesh_qt",
+          full_name: "Rajesh Patil",
+          email: "rajesh@qualitytraders.in",
+          is_active: true,
+          preferred_language: "en",
+          role: "viewer",
+          permissions: ["dashboard:read"],
+        }),
+      });
+    });
+
+    await page.goto("/");
+    await expect(page.getByTestId("auth-api-status")).toHaveText("Online");
+    await expect(page.getByTestId("auth-db-status")).toHaveText("Connected");
+
+    await page.getByTestId("tab-signup").click();
+    await expect(
+      page.getByRole("heading", { name: "Create Operator Account" }),
+    ).toBeVisible();
+
+    await page.getByLabel("Full Name").fill("Rajesh Patil");
+    await page.getByLabel("Username").fill("rajesh_qt");
+    await page.getByLabel("Email (Optional)").fill("rajesh@qualitytraders.in");
+    await page.locator("#signup-password").fill("Password123!");
+    await page.locator("#signup-confirm").fill("Mismatch123!");
+    await page.getByTestId("signup-submit").click();
+    await expect(page.getByTestId("signup-error")).toHaveText("Passwords do not match.");
+
+    await page.locator("#signup-confirm").fill("Password123!");
+    await page.getByTestId("signup-submit").click();
+
+    await expect(page.getByTestId("current-username")).toHaveText("rajesh_qt");
+  });
 });

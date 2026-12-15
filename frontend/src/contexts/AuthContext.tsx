@@ -20,6 +20,13 @@ interface AuthContextValue {
   hydrationError: string | null;
   retryHydration: () => void;
   login: (username: string, password: string) => Promise<void>;
+  register: (payload: {
+    username: string;
+    full_name: string;
+    email: string | null;
+    password: string;
+    preferred_language: "en" | "mr";
+  }) => Promise<void>;
   logout: () => Promise<void>;
   switchUserLanguage: (lang: "en" | "mr") => Promise<void>;
 }
@@ -104,6 +111,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [setLanguage],
   );
 
+  const register = useCallback(
+    async (payload: {
+      username: string;
+      full_name: string;
+      email: string | null;
+      password: string;
+      preferred_language: "en" | "mr";
+    }) => {
+      const response = await apiClient.register(payload);
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, response.access_token);
+      setToken(response.access_token);
+      setUser(response.user);
+      setHydrationError(null);
+      if (
+        response.user.preferred_language === "mr" ||
+        response.user.preferred_language === "en"
+      ) {
+        setLanguage(response.user.preferred_language);
+      }
+    },
+    [setLanguage],
+  );
+
   const logout = useCallback(async () => {
     if (token) {
       try {
@@ -141,6 +171,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hydrationError,
       retryHydration,
       login,
+      register,
       logout,
       switchUserLanguage,
     }),
@@ -151,6 +182,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       hydrationError,
       retryHydration,
       login,
+      register,
       logout,
       switchUserLanguage,
     ],

@@ -77,6 +77,19 @@ export const apiClient = {
     });
   },
 
+  register(payload: {
+    username: string;
+    full_name: string;
+    email: string | null;
+    password: string;
+    preferred_language: "en" | "mr";
+  }): Promise<LoginResponse> {
+    return request<LoginResponse>("/api/v1/auth/register", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
   getMe(token: string): Promise<UserProfile> {
     return request<UserProfile>("/api/v1/auth/me", {}, token);
   },
